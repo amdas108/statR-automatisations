@@ -106,10 +106,23 @@ table(dm$ARM)
    Отдельно выведите или подчеркните визиты, на которых измеряли витамин B12.
 
 ```{r}
-# read_csv
-# select, rename
-# distinct, count
+lb <- read_csv("data/lb.csv")
 ```
+
+```{r}
+lb <- select(lb, USUBJID, LBTESTCD, LBTEST, LBSTRESN, VISIT)
+
+lb <- rename(lb, ID = USUBJID)
+```
+
+```{r}
+patient_rows <- count(lb, ID)
+
+summary(patient_rows$n)
+```
+
+В таблице используется длинный формат: один участник представлен несколькими строками, тк для него записаны результаты разных лабораторных измерений.
+Минимальное количество строк на 1 пациента - 9, максимальное - 58.
 
 4. Оставьте только участников своей команды.
    Используйте для этого датафрейм `dm`, созданный координатором в разделе 1.1.
@@ -117,8 +130,12 @@ table(dm$ARM)
 6. После фильтрации выведите число измерений каждого показателя.
 
 ```{r}
-# left_join, semi_join
-# filter
+lb <- semi_join(lb, dm, by = "ID")
+lb <- filter(lb, 
+             LBTESTCD %in% c("HGB", "WBC"),
+             VISIT == "SCREENING 1")
+
+count(lb, LBTESTCD)
 ```
 
 7. Переведите данные в широкий формат и сохраните в переменную `lb_wide`.
