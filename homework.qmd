@@ -197,8 +197,13 @@ distinct(height_weight, VSTESTCD, VSTEST, VISIT)
 5. Оставьте измерения роста и веса на визите `SCREENING 1`, а также измерения веса на визите вашей команды.
 
 ```{r}
-# left_join, semi_join
-# filter
+vs <- semi_join(vs, dm, by = "ID")
+
+vs <- filter(vs,
+             (VSTESTCD %in% c("HEIGHT", "WEIGHT") & VISIT == "SCREENING 1") |
+             (VSTESTCD == "WEIGHT" & VISIT == "WEEK 2"))
+
+count(vs, VSTESTCD, VISIT)
 ```
 
 6. Переведите данные в широкий формат и сохраните в переменной `vs_wide`.
@@ -207,10 +212,16 @@ distinct(height_weight, VSTESTCD, VSTEST, VISIT)
    Идентификатор участника должен находиться в столбце с названием `ID`.
 
 ```{r}
-# select
-# distinct, count
-# str_c, paste0
-# pivot_wider
+vs$MEASUREMENT <- paste0(vs$VSTESTCD, "_", gsub(" ", "_", vs$VISIT))
+
+measurement_check <- count(vs, ID, MEASUREMENT) #проверка на повторы измерений у 1 участника
+measurement_check[measurement_check$n > 1, ]
+
+vs_wide <- pivot_wider( 
+  select(vs, ID, MEASUREMENT, VSSTRESN),
+  names_from = MEASUREMENT,
+  values_from = VSSTRESN
+) #переводим в широкий формат
 ```
 
 7. Проверьте, что `vs_wide` содержит ровно одну строку на участника.
