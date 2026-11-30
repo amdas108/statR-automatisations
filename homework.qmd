@@ -75,9 +75,18 @@ dm %>%
 8. Сохраните финальный датафрейм в переменную `dm`.
 
 ```{r}
-# filter
-# mutate
-# factor
+cat("Общее количество людей, оцененных для включения в исследование:", nrow(dm), "\n")
+
+screen_fail <- nrow(dm[dm$ARM == "Screen Failure", ])
+
+cat("Процент участников, не прошедших скрининг:", round(screen_fail / nrow(dm) * 100, 2), "%", "\n")
+```
+```{r}
+dm <- dm[dm$ARM %in% c("Placebo", "Xanomeline Low Dose"), ] #оставляем пациентов из варианта
+
+dm$ARM <- factor(dm$ARM) #преобразуем в фактор
+
+table(dm$ARM)
 ```
 
 ### 1.2. Лабораторные измерения
