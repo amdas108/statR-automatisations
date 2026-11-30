@@ -264,8 +264,13 @@ summary(gf_rows$n)
 4. Оставьте только ген `APOE` и варианты с идентификаторами `rs429358` и `rs7412`.
 
 ```{r}
-# left_join, semi_join
-# filter
+gf <- semi_join(gf, dm, by = "ID")
+
+gf <- filter(
+  gf,
+  GFSYM == "APOE",
+  GFPVRID %in% c("rs429358", "rs7412")
+)
 ```
 
 5. По таблице ниже определите генотип APOE для каждого участника.
