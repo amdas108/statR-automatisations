@@ -18,9 +18,8 @@ format:
 См. [документацию Quarto](https://quarto.org/docs/authoring/front-matter.html#authors-and-affiliations).
 
 ```{r}
-#| include: false
+library(tidyverse)
 
-# пакеты подключаются в первом чанке
 ```
 
 (буду делать набор команды 1)
@@ -47,10 +46,17 @@ format:
 3. Оставьте только нужные столбцы и переименуйте `USUBJID` в `ID`.
 
 ```{r}
-# read_csv
-# select, rename
-# nrow, table, count
+dm <- read_csv("data/dm.csv")
+
+glimpse(dm)
+
+dm <- dm %>%
+  select(USUBJID, AGE, SEX, ARM) %>%
+  rename(ID = USUBJID)
+
+head(dm)
 ```
+ID, SEX и ARM — символьные (character), AGE — числовой (double).
 
 4. Проверьте, что каждому участнику соответствует ровно одна строка.
    Если идентификатор участника встречается несколько раз, выведите все такие строки.
