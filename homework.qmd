@@ -143,15 +143,21 @@ count(lb, LBTESTCD)
    Идентификатор участника должен находиться в столбце с названием `ID`.
 
 ```{r}
-# select
-# pivot_wider
-# distinct, count
+lb_wide <- pivot_wider(
+  select(lb, ID, LBTESTCD, LBSTRESN),
+  names_from = LBTESTCD,
+  values_from = LBSTRESN
+)
+
+count(lb_wide, ID)
 ```
+Теперь каждый участник представлен 1 строкой
 
 8. Проверьте, что `lb_wide` содержит ровно одну строку на одного участника.
 
 ```{r}
-# stopifnot, stop
+stopifnot(nrow(lb_wide) == n_distinct(lb_wide$ID))
+cat("Проверка проведена: каждому участнику соответствует ровно 1 строка.\n")
 ```
 
 ### 1.3. Витальные показатели
