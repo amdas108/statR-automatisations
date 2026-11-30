@@ -176,10 +176,21 @@ cat("Проверка проведена: каждому участнику со
 3. На каких визитах измеряли рост (`HEIGHT`) и вес (`WEIGHT`)?
 
 ```{r}
-# read_csv
-# select, rename
-# count
+vs <- read_csv("data/vs.csv")
+
+vs <- select(vs, USUBJID, VSTESTCD, VSTEST, VSSTRESN, VISIT)
+
+vs <- rename(vs, ID = USUBJID)
+
+patient_rows_vs <- count(vs, ID)
+
+cat("Минимальное число строк на участника:", min(patient_rows_vs$n), "\n")
+cat("Максимальное число строк на участника:", max(patient_rows_vs$n), "\n")
+
+height_weight <- vs[vs$VSTESTCD %in% c("HEIGHT", "WEIGHT"), ]
+distinct(height_weight, VSTESTCD, VSTEST, VISIT)
 ```
+Рост измеряли только на 1ом скриненге. Вес измеряли также на 1 скриненге, а также в BASELINE, WEEK 2, WEEK 4, WEEK 6, WEEK 8 и WEEK 12
 
 4. Оставьте только участников своей команды.
    Используйте для этого датафрейм `dm`, созданный координатором в разделе 1.1.
