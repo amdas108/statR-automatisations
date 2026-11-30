@@ -227,7 +227,8 @@ vs_wide <- pivot_wider(
 7. Проверьте, что `vs_wide` содержит ровно одну строку на участника.
 
 ```{r}
-# stopifnot, stop
+stopifnot(nrow(vs_wide) == n_distinct(vs_wide$ID))
+cat("Проверка проведена: каждому участнику соответствует ровно 1 строка.\n")
 ```
 
 ### 1.4. Генотип APOE
