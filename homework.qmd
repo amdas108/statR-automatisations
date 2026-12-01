@@ -513,12 +513,168 @@ ARM:
 6. Кратко прокомментируйте результаты, приведённые в таблицах.
 
 ```{r}
-# mutate, case_when, group_by, summarise
-# n, mean, median, sd, quantile, IQR
-# flextable
-# см. документацию https://davidgohel.github.io
+#считаем BMI
+vital_data <- left_join(dm, vs_wide, by = "ID")
+
+vital_data <- vital_data %>%
+  mutate(
+    BMI = WEIGHT_SCREENING_1 / (HEIGHT_SCREENING_1 / 100)^2
+  )
+
+vital_data <- vital_data %>%
+  mutate(
+    BMI_category = case_when(
+      is.na(BMI) ~ NA_character_,
+      BMI >= 18.5 & BMI < 25 ~ "Норма",
+      TRUE ~ "Не норма"
+    )
+  )
+
+summary(vital_data$BMI)
+table(vital_data$BMI_category, useNA = "always")
+```
+```{r}
+#статистики
+bmi_arm <- vital_data %>%
+  group_by(ARM) %>%
+  summarise(
+    n = sum(!is.na(BMI)),
+    missing = sum(is.na(BMI)),
+    mean = mean(BMI, na.rm = TRUE),
+    sd = sd(BMI, na.rm = TRUE),
+    median = median(BMI, na.rm = TRUE),
+    Q25 = quantile(BMI, 0.25, na.rm = TRUE),
+    Q75 = quantile(BMI, 0.75, na.rm = TRUE),
+    min = min(BMI, na.rm = TRUE),
+    max = max(BMI, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+#итоговая таблица
+bmi_arm_table <- bmi_arm %>%
+  mutate(
+    `Среднее (SD)` = sprintf("%.2f (%.2f)", mean, sd),
+    `Медиана [Q25; Q75]` = sprintf(
+      "%.2f [%.2f; %.2f]", median, Q25, Q75
+    ),
+    `Минимум – максимум` = sprintf(
+      "%.2f – %.2f", min, max
+    )
+  ) %>%
+  select(
+    ARM,
+    n,
+    missing,
+    `Среднее (SD)`,
+    `Медиана [Q25; Q75]`,
+    `Минимум – максимум`
+  )
+
+ft_bmi_arm <- flextable(bmi_arm_table)
+
+ft_bmi_arm <- set_header_labels(
+  ft_bmi_arm,
+  ARM = "Группа лечения",
+  n = "Число непустых значений",
+  missing = "Пропуски"
+)
+
+ft_bmi_arm <- autofit(ft_bmi_arm)
+
+ft_bmi_arm
 ```
 
+```{r}
+#количество участников и процент внутри каждой группы лечения
+
+bmi_category_arm <- vital_data %>%
+  mutate(
+    BMI_category = if_else(
+      is.na(BMI_category),
+      "Пропущено",
+      BMI_category
+    )
+  ) %>%
+  count(ARM, BMI_category) %>%
+  group_by(ARM) %>%
+  mutate(
+    percent = n / sum(n) * 100,
+    `Участники (n, %)` = sprintf("%d (%.1f%%)", n, percent)
+  ) %>%
+  ungroup() %>%
+  select(
+    `Группа лечения` = ARM,
+    `Категория BMI` = BMI_category,
+    `Участники (n, %)`
+  )
+
+ft_bmi_category <- flextable(bmi_category_arm)
+ft_bmi_category <- autofit(ft_bmi_category)
+
+ft_bmi_category
+```
+
+```{r}
+#число аллелей
+vital_data <- vital_data %>%
+  mutate(
+    APOE4_count = stringr::str_count(
+      tolower(as.character(APOE_GENOTYPE)),
+      "4"
+    )
+  )
+
+table(vital_data$APOE4_count, useNA = "always")
+```
+
+```{r}
+#статистики для каждой группы аллелей
+bmi_apoe <- vital_data %>%
+  group_by(APOE4_count) %>%
+  summarise(
+    n = sum(!is.na(BMI)),
+    missing = sum(is.na(BMI)),
+    mean = mean(BMI, na.rm = TRUE),
+    sd = sd(BMI, na.rm = TRUE),
+    median = median(BMI, na.rm = TRUE),
+    Q25 = quantile(BMI, 0.25, na.rm = TRUE),
+    Q75 = quantile(BMI, 0.75, na.rm = TRUE),
+    min = min(BMI, na.rm = TRUE),
+    max = max(BMI, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+```{r}
+#добавляем в таблицу
+bmi_apoe_table <- bmi_apoe %>%
+  mutate(
+    `Среднее (SD)` = sprintf("%.2f (%.2f)", mean, sd),
+    `Медиана [Q25; Q75]` = sprintf(
+      "%.2f [%.2f; %.2f]", median, Q25, Q75
+    ),
+    `Минимум – максимум` = sprintf(
+      "%.2f – %.2f", min, max
+    )
+  ) %>%
+  select(
+    `Число аллелей ε4` = APOE4_count,
+    n,
+    missing,
+    `Среднее (SD)`,
+    `Медиана [Q25; Q75]`,
+    `Минимум – максимум`
+  )
+
+ft_bmi_apoe <- flextable(bmi_apoe_table)
+ft_bmi_apoe <- set_header_labels(
+  ft_bmi_apoe,
+  n = "Число непустых значений",
+  missing = "Пропуски"
+)
+ft_bmi_apoe <- autofit(ft_bmi_apoe)
+
+ft_bmi_apoe
+```
 ### 3.3. Анализ генотипа
 
 1. Для каждой группы лечения рассчитайте число и процент участников с каждым генотипом APOE.
