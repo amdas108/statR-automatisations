@@ -290,15 +290,33 @@ gf <- filter(
    Идентификатор участника должен находиться в столбце `ID`.
 
 ```{r}
-# pivot_wider
-# if_else, case_when
-# count
+gf_wide <- pivot_wider(
+  select(gf, ID, GFPVRID, GFORRES),
+  names_from = GFPVRID,
+  values_from = GFORRES
+)
+
+gf_wide <- mutate(
+  gf_wide,
+  APOE = case_when(
+    `rs429358` == "T/T" & `rs7412` == "T/T" ~ "ε2/ε2",
+    `rs429358` == "T/T" & `rs7412` == "C/T" ~ "ε2/ε3",
+    `rs429358` == "T/C" & `rs7412` == "C/T" ~ "ε2/ε4",
+    `rs429358` == "T/T" & `rs7412` == "C/C" ~ "ε3/ε3",
+    `rs429358` == "T/C" & `rs7412` == "C/C" ~ "ε3/ε4",
+    `rs429358` == "C/C" & `rs7412` == "C/C" ~ "ε4/ε4",
+    TRUE ~ NA_character_
+  )
+)
+
+count(gf_wide, APOE)
 ```
 
 8. Проверьте, что `gf_wide` содержит ровно одну строку на участника.
 
 ```{r}
-# stopifnot, stop
+stopifnot(nrow(gf_wide) == n_distinct(gf_wide$ID))
+cat("Проверка проведена: каждому участнику соответствует ровно 1 строка.\n")
 ```
 
 ## 2. Объединение данных
@@ -311,14 +329,22 @@ gf <- filter(
 Сохраните результат в отдельную переменную для дальнейшего анализа.
 
 ```{r}
-# left_join
+study_data <- left_join(dm, lb_wide, by = "ID")
+study_data <- left_join(study_data, vs_wide, by = "ID")
+study_data <- left_join(study_data, gf_wide, by = "ID")
 ```
 
 Проверьте, что число строк в результате совпадает с числом участников в `dm` и что не появилось повторяющихся значений `ID`.
 
 ```{r}
-# count, nrow
-# stopifnot, stop
+stopifnot(nrow(study_data) == nrow(dm))
+
+id_check <- count(study_data, ID)
+
+stopifnot(all(id_check$n == 1))
+
+cat("Число непустых значений в каждом столбце", colSums(!is.na(study_data)), "\n")
+cat("Число пропущенных значений в каждом столбике", colSums(is.na(study_data)), "\n")
 ```
 
 Для каждого столбца итогового датафрейма выведите число непустых и число пропущенных значений.
