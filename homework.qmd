@@ -380,8 +380,107 @@ study_data <- mutate(
     TRUE ~ "Неносители ε4"
   )
 )
+```
+```{r}
+#статистики по группам лечения
+lab_long <- pivot_longer(
+  study_data,
+  cols = c(HGB, WBC),
+  names_to = "Показатель",
+  values_to = "Значение"
+)
+#по arm
+lab_arm <- group_by(lab_long, ARM, Показатель)
 
+lab_arm <- summarise(
+  lab_arm,
+  n = sum(!is.na(Значение)),
+  Пропуски = sum(is.na(Значение)),
+  Среднее = mean(Значение, na.rm = TRUE),
+  SD = sd(Значение, na.rm = TRUE),
+  Медиана = median(Значение, na.rm = TRUE),
+  Q25 = quantile(Значение, 0.25, na.rm = TRUE),
+  Q75 = quantile(Значение, 0.75, na.rm = TRUE),
+  Минимум = min(Значение, na.rm = TRUE),
+  Максимум = max(Значение, na.rm = TRUE),
+  .groups = "drop"
+)
+```
 
+```{r}
+#таблица flextable
+lab_arm <- mutate(
+  lab_arm,
+  `Среднее (SD)` = str_c(
+    round(Среднее, 2), " (", round(SD, 2), ")"
+  ),
+  `Медиана [Q25; Q75]` = str_c(
+    round(Медиана, 2), " [",
+    round(Q25, 2), "; ", round(Q75, 2), "]"
+  ),
+  `Минимум – максимум` = str_c(
+    round(Минимум, 2), " – ", round(Максимум, 2)
+  )
+)
+
+lab_arm_table <- select(
+  lab_arm,
+  ARM, Показатель, n, Пропуски,
+  `Среднее (SD)`,
+  `Медиана [Q25; Q75]`,
+  `Минимум – максимум`
+)
+
+ft_arm <- flextable(lab_arm_table)
+ft_arm <- autofit(ft_arm)
+
+ft_arm
+```
+
+```{r}
+#статистика по APOE_E4
+lab_e4 <- group_by(lab_long, APOE_E4, Показатель)
+
+lab_e4 <- summarise(
+  lab_e4,
+  n = sum(!is.na(Значение)),
+  Пропуски = sum(is.na(Значение)),
+  Среднее = mean(Значение, na.rm = TRUE),
+  SD = sd(Значение, na.rm = TRUE),
+  Медиана = median(Значение, na.rm = TRUE),
+  Q25 = quantile(Значение, 0.25, na.rm = TRUE),
+  Q75 = quantile(Значение, 0.75, na.rm = TRUE),
+  Минимум = min(Значение, na.rm = TRUE),
+  Максимум = max(Значение, na.rm = TRUE),
+  .groups = "drop"
+)
+
+lab_e4 <- mutate(
+  lab_e4,
+  `Среднее (SD)` = str_c(
+    round(Среднее, 2), " (", round(SD, 2), ")"
+  ),
+  `Медиана [Q25; Q75]` = str_c(
+    round(Медиана, 2), " [",
+    round(Q25, 2), "; ", round(Q75, 2), "]"
+  ),
+  `Минимум – максимум` = str_c(
+    round(Минимум, 2), " – ", round(Максимум, 2)
+  )
+)
+
+lab_e4_table <- select(
+  lab_e4,
+  APOE_E4, Показатель, n, Пропуски,
+  `Среднее (SD)`,
+  `Медиана [Q25; Q75]`,
+  `Минимум – максимум`
+)
+
+ft_e4 <- flextable(lab_e4_table)
+ft_e4 <- autofit(ft_e4)
+
+ft_e4
 ```
 
 ### 3.2. Анализ витальных показателей
