@@ -372,12 +372,16 @@ cat("Число пропущенных значений в каждом стол
 4. Кратко прокомментируйте результаты, приведённые в таблицах.
 
 ```{r}
-# mutate, case_when, group_by, summarise
-# n, mean, median, sd, quantile, IQR
+study_data <- mutate(
+  study_data,
+  APOE_E4 = case_when(
+    is.na(APOE) ~ NA_character_,
+    grepl("ε4", APOE) ~ "Носители ε4",
+    TRUE ~ "Неносители ε4"
+  )
+)
 
-# round, str_c, paste0
-# flextable
-# см. документацию https://davidgohel.github.io
+
 ```
 
 ### 3.2. Анализ витальных показателей
