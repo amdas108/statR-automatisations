@@ -383,12 +383,14 @@ study_data <- mutate(
 ```
 ```{r}
 #статистики по группам лечения
-lab_long <- pivot_longer(
-  study_data,
-  cols = c(HGB, WBC),
-  names_to = "Показатель",
-  values_to = "Значение"
+lab_long <- mutate(
+  lab_long,
+  Показатель = case_when(
+    Показатель == "HGB" ~ "Гемоглобин (mmol/L)",
+    Показатель == "WBC" ~ "Лейкоциты (GI/L)"
+  )
 )
+
 #по arm
 lab_arm <- group_by(lab_long, ARM, Показатель)
 
